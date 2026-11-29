@@ -6,12 +6,34 @@ spring:
   cloud:
     nacos:
       discovery:
-        server-addr: 47.93.206.18:8848
+        server-addr: ${nacos.address}
   datasource:
     url: jdbc:mysql://127.0.0.1:3306/spring_cloud_user?characterEncoding=utf8&useSSL=false
     username: root
-    password: 111111
+    password:  ${mysql.password}
     driver-class-name: com.mysql.cj.jdbc.Driver
+  data:
+    redis:
+      host: 127.0.0.1
+      port: 6379
+      timeout: 60s #连接空闲超过N(s秒、ms毫秒)后关闭，0为禁用，这里配置值和tcp-keepalive值一致
+      lettuce:
+        pool:
+          max-active: 8  #允许最大连接数
+          max-idle: 8 #最大空闲连接数, 默认8
+          min-idle: 0  #最小空闲连接数
+          max-wait: 5s  #请求获取连接等待时间
+  rabbitmq:
+    addresses: amqp://bite:bite@47.93.206.18:5672/blog
+    listener:
+      simple:
+        acknowledge-mode: manual   #手动确认
+  mail:
+    host: smtp.qq.com
+    username: 2285793532@qq.com   # 登录账户
+    password: 123456Meng， # 登录密码/授权码
+    properties:
+      personal: "比特博客社区"
 mybatis-plus:
   configuration:
     map-underscore-to-camel-case: true
@@ -19,3 +41,30 @@ mybatis-plus:
 logging:
   file:
     name: user.log
+
+
+---
+#开发环境
+spring:
+  config:
+    activate:
+      on-profile: dev
+nacos:
+  address: 47.93.206.18:8848
+mysql:
+  password: root
+rabbitmq:
+  address: amqp://bite:bite@47.93.206.18:5672/blog
+
+---
+#生产环境
+spring:
+  config:
+    activate:
+      on-profile: prod
+nacos:
+  address: 127.0.0.1:8848
+mysql:
+  password: BITE@yyds.666
+rabbitmq:
+  address: amqp://bite:bite@127.0.0.1:5672/blog

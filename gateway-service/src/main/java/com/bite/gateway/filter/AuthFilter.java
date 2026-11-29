@@ -1,4 +1,4 @@
-package com.bite.gateway;
+package com.bite.gateway.filter;
 
 import com.bite.common.utils.JWTUtils;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -22,9 +22,10 @@ import org.springframework.web.server.ServerWebExchange;
 import com.bite.common.pojo.Result;
 import reactor.core.publisher.Mono;
 
-import javax.print.attribute.standard.Media;
-
 import java.util.List;
+
+import static org.springframework.boot.autoconfigure.condition.ConditionOutcome.match;
+
 @Slf4j
 @Component
 public class AuthFilter implements GlobalFilter, Ordered {
@@ -42,25 +43,34 @@ public class AuthFilter implements GlobalFilter, Ordered {
     //Mono<Void> 是 Spring WebFlux 使用的响应式返回类型，表示异步执行一个不需要返回具体数据的操作
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain){
+        //配置白名单, 如果请求url为白名单, 则放行
         ServerHttpRequest request = exchange.getRequest();
 
         String path = request.getURI().getPath();
-        if(whiteNames.contains(path)){
+        if(match(path,authWhiteName.getUrl())){
+            //放行
             return chain.filter(exchange);
         }
-
+        //从header中获取token
         String userToken = request.getHeaders().getFirst("user_token");
         log.info("从header中获取token:{}",userToken);
         if(!StringUtils.hasLength(userToken)){
             return unauthorizedResponse(exchange,"令牌不能为空");
         }
-
+        //验证用户token
         Claims claims = JWTUtils.parseJWT(userToken);
         if(claims==null) {
             log.info("令牌验证失败");
             return unauthorizedResponse(exchange, "令牌不合法或者过期");
         }
             return chain.filter(exchange);
+    }
+
+    private boolean match(String path, List<String> url) {
+        if (url==null || url.size()==0){
+            return false;
+        }
+        return url.contains(path);
     }
 
     @SneakyThrows

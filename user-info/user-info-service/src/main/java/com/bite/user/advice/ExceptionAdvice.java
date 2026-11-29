@@ -1,4 +1,4 @@
-package com.bite.user.common.advice;
+package com.bite.user.advice;
 
 
 import com.bite.common.exception.BlogException;
